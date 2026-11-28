@@ -1,0 +1,252 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidAccelerator(acc) {
+      return acc in ['VULKAN_GPU', 'NNAPI_NPU', 'OPENCL_GPU', 'CPU_NEON'];
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 120)) &&
+             data.onboardingCompleted is bool &&
+             data.preferredAcceleration is string && isValidAccelerator(data.preferredAcceleration) &&
+             data.e2eeFingerprint is string && data.e2eeFingerprint.size() >= 8 && data.e2eeFingerprint.size() <= 128 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPersona(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 50 &&
+             data.gender is string && data.gender.size() >= 1 && data.gender.size() <= 30 &&
+             data.age is int && data.age >= 13 && data.age <= 120 &&
+             data.bio is string && data.bio.size() <= 400 &&
+             data.systemTrait is string && data.systemTrait.size() <= 600 &&
+             data.avatarKey is string && data.avatarKey.size() >= 1 && data.avatarKey.size() <= 40 &&
+             data.accentHex is string && data.accentHex.size() >= 4 && data.accentHex.size() <= 12 &&
+             data.modelEngine in ['GEMINI_CLOUD', 'LOCAL_GGUF'] &&
+             data.modelId is string && data.modelId.size() >= 1 && data.modelId.size() <= 120 &&
+             data.currentMood is string && data.currentMood.size() >= 1 && data.currentMood.size() <= 40 &&
+             data.bondScore is int && data.bondScore >= 0 && data.bondScore <= 100 &&
+             data.trustScore is int && data.trustScore >= 0 && data.trustScore <= 100 &&
+             data.energyScore is int && data.energyScore >= 0 && data.energyScore <= 100 &&
+             data.memorySummary is string && data.memorySummary.size() <= 1200 &&
+             data.lastMessagePreview is string && data.lastMessagePreview.size() <= 200 &&
+             data.unreadCount is int && data.unreadCount >= 0 && data.unreadCount <= 9999 &&
+             data.pinned is bool &&
+             data.avgLatencyMs is int && data.avgLatencyMs >= 0 && data.avgLatencyMs <= 600000 &&
+             data.messageCount is int && data.messageCount >= 0 && data.messageCount <= 1000000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMessage(data, userId, personaId) {
+      return data.userId is string && data.userId == userId &&
+             data.personaId is string && data.personaId == personaId &&
+             data.sender in ['USER', 'PERSONA', 'SYSTEM'] &&
+             data.cipherText is string && data.cipherText.size() >= 1 && data.cipherText.size() <= 16000 &&
+             data.iv is string && data.iv.size() >= 8 && data.iv.size() <= 64 &&
+             data.encryptionVersion is string && data.encryptionVersion.size() >= 1 && data.encryptionVersion.size() <= 32 &&
+             data.modelUsed is string && data.modelUsed.size() >= 1 && data.modelUsed.size() <= 120 &&
+             data.engineUsed in ['GEMINI_CLOUD', 'LOCAL_GGUF', 'OFFLINE_CACHE'] &&
+             data.latencyMs is int && data.latencyMs >= 0 && data.latencyMs <= 600000 &&
+             data.tokensPerSec is number && data.tokensPerSec >= 0 && data.tokensPerSec <= 2000 &&
+             data.moodTag is string && data.moodTag.size() <= 40 &&
+             data.readStatus in ['SENT', 'DELIVERED', 'READ'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidModelConfig(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 160 &&
+             data.architecture is string && data.architecture.size() >= 1 && data.architecture.size() <= 40 &&
+             data.quantization is string && data.quantization.size() >= 1 && data.quantization.size() <= 32 &&
+             data.parameterSize is string && data.parameterSize.size() >= 1 && data.parameterSize.size() <= 32 &&
+             data.contextLength is int && data.contextLength >= 256 && data.contextLength <= 131072 &&
+             data.fileSizeMb is int && data.fileSizeMb >= 0 && data.fileSizeMb <= 100000 &&
+             data.endpointUrl is string && data.endpointUrl.size() <= 300 &&
+             data.accelerator is string && isValidAccelerator(data.accelerator) &&
+             data.gpuLayers is int && data.gpuLayers >= 0 && data.gpuLayers <= 200 &&
+             data.threads is int && data.threads >= 1 && data.threads <= 32 &&
+             data.active is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidFeedback(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.category in ['BUG', 'SUGGESTION', 'PERFORMANCE', 'AI_QUALITY'] &&
+             data.title is string && data.title.size() >= 3 && data.title.size() <= 100 &&
+             data.description is string && data.description.size() >= 10 && data.description.size() <= 2000 &&
+             data.appVersion is string && data.appVersion.size() >= 1 && data.appVersion.size() <= 30 &&
+             data.deviceInfo is string && data.deviceInfo.size() >= 1 && data.deviceInfo.size() <= 120 &&
+             data.status == 'SUBMITTED' &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'onboardingCompleted', 'preferredAcceleration', 'e2eeFingerprint', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'onboardingCompleted', 'preferredAcceleration', 'e2eeFingerprint', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'onboardingCompleted', 'preferredAcceleration', 'e2eeFingerprint', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /personas/{personaId} {
+        allow get: if isOwner(userId) && isValidId(personaId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(personaId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'name', 'gender', 'age', 'bio', 'systemTrait', 'avatarKey', 'accentHex',
+                           'modelEngine', 'modelId', 'currentMood', 'bondScore', 'trustScore', 'energyScore',
+                           'memorySummary', 'lastMessagePreview', 'unreadCount', 'pinned', 'avgLatencyMs',
+                           'messageCount', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'name', 'gender', 'age', 'bio', 'systemTrait', 'avatarKey', 'accentHex',
+                           'modelEngine', 'modelId', 'currentMood', 'bondScore', 'trustScore', 'energyScore',
+                           'memorySummary', 'lastMessagePreview', 'unreadCount', 'pinned', 'avgLatencyMs',
+                           'messageCount', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidPersona(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(personaId) &&
+                         isValidPersona(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['name', 'gender', 'age', 'bio', 'systemTrait', 'avatarKey', 'accentHex', 'pinned', 'updatedAt']) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly(['modelEngine', 'modelId', 'updatedAt']) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly(['currentMood', 'bondScore', 'trustScore', 'energyScore', 'memorySummary', 'lastMessagePreview', 'unreadCount', 'avgLatencyMs', 'messageCount', 'updatedAt'])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(personaId);
+
+        match /messages/{messageId} {
+          allow get: if isOwner(userId) && isValidId(personaId) && isValidId(messageId);
+          allow list: if isOwner(userId) && isValidId(personaId);
+
+          allow create: if isOwner(userId) &&
+                           isValidId(personaId) &&
+                           isValidId(messageId) &&
+                           incoming().keys().hasAll([
+                             'userId', 'personaId', 'sender', 'cipherText', 'iv', 'encryptionVersion',
+                             'modelUsed', 'engineUsed', 'latencyMs', 'tokensPerSec', 'moodTag',
+                             'readStatus', 'createdAt', 'updatedAt'
+                           ]) &&
+                           incoming().keys().hasOnly([
+                             'userId', 'personaId', 'sender', 'cipherText', 'iv', 'encryptionVersion',
+                             'modelUsed', 'engineUsed', 'latencyMs', 'tokensPerSec', 'moodTag',
+                             'readStatus', 'createdAt', 'updatedAt'
+                           ]) &&
+                           isValidMessage(incoming(), userId, personaId);
+
+          allow update: if isOwner(userId) &&
+                           isValidId(personaId) &&
+                           isValidId(messageId) &&
+                           isValidMessage(incoming(), userId, personaId) &&
+                           incoming().userId == existing().userId &&
+                           incoming().personaId == existing().personaId &&
+                           incoming().createdAt == existing().createdAt &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['readStatus', 'updatedAt']);
+
+          allow delete: if isOwner(userId) && isValidId(personaId) && isValidId(messageId);
+        }
+      }
+
+      match /models/{modelId} {
+        allow get: if isOwner(userId) && isValidId(modelId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(modelId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'name', 'fileName', 'architecture', 'quantization', 'parameterSize',
+                           'contextLength', 'fileSizeMb', 'endpointUrl', 'accelerator', 'gpuLayers',
+                           'threads', 'active', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'name', 'fileName', 'architecture', 'quantization', 'parameterSize',
+                           'contextLength', 'fileSizeMb', 'endpointUrl', 'accelerator', 'gpuLayers',
+                           'threads', 'active', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidModelConfig(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(modelId) &&
+                         isValidModelConfig(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'name', 'endpointUrl', 'accelerator', 'gpuLayers', 'threads', 'contextLength', 'active', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(modelId);
+      }
+
+      match /feedback/{feedbackId} {
+        allow get: if isOwner(userId) && isValidId(feedbackId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(feedbackId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'category', 'title', 'description', 'appVersion',
+                           'deviceInfo', 'status', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'category', 'title', 'description', 'appVersion',
+                           'deviceInfo', 'status', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidFeedback(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(feedbackId);
+      }
+    }
+  }
+}

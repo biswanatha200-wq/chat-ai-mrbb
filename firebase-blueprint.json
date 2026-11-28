@@ -1,0 +1,154 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile, hardware acceleration defaults, and E2EE key verification fingerprint.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "displayName": { "type": "string", "description": "User display name" },
+        "email": { "type": "string", "description": "User email address" },
+        "onboardingCompleted": { "type": "boolean", "description": "Whether onboarding flow is complete" },
+        "preferredAcceleration": {
+          "type": "string",
+          "enum": ["VULKAN_GPU", "NNAPI_NPU", "OPENCL_GPU", "CPU_NEON"],
+          "description": "Default local hardware acceleration backend"
+        },
+        "e2eeFingerprint": { "type": "string", "description": "SHA-256 E2EE public safety fingerprint" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["userId", "displayName", "onboardingCompleted", "preferredAcceleration", "e2eeFingerprint", "createdAt", "updatedAt"]
+    },
+    "Persona": {
+      "title": "Persona",
+      "description": "AI chatbot persona with name, gender, age, model engine selection, and real-time adaptive emotional state.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "gender": { "type": "string" },
+        "age": { "type": "integer" },
+        "bio": { "type": "string" },
+        "systemTrait": { "type": "string" },
+        "avatarKey": { "type": "string" },
+        "accentHex": { "type": "string" },
+        "modelEngine": { "type": "string", "enum": ["GEMINI_CLOUD", "LOCAL_GGUF"] },
+        "modelId": { "type": "string" },
+        "currentMood": { "type": "string" },
+        "bondScore": { "type": "integer" },
+        "trustScore": { "type": "integer" },
+        "energyScore": { "type": "integer" },
+        "memorySummary": { "type": "string" },
+        "lastMessagePreview": { "type": "string" },
+        "unreadCount": { "type": "integer" },
+        "pinned": { "type": "boolean" },
+        "avgLatencyMs": { "type": "integer" },
+        "messageCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "name", "gender", "age", "bio", "systemTrait", "avatarKey", "accentHex",
+        "modelEngine", "modelId", "currentMood", "bondScore", "trustScore", "energyScore",
+        "memorySummary", "lastMessagePreview", "unreadCount", "pinned", "avgLatencyMs",
+        "messageCount", "createdAt", "updatedAt"
+      ]
+    },
+    "EncryptedMessage": {
+      "title": "EncryptedMessage",
+      "description": "End-to-end encrypted chat message stored in AES-256-GCM ciphertext.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "personaId": { "type": "string" },
+        "sender": { "type": "string", "enum": ["USER", "PERSONA", "SYSTEM"] },
+        "cipherText": { "type": "string" },
+        "iv": { "type": "string" },
+        "encryptionVersion": { "type": "string" },
+        "modelUsed": { "type": "string" },
+        "engineUsed": { "type": "string", "enum": ["GEMINI_CLOUD", "LOCAL_GGUF", "OFFLINE_CACHE"] },
+        "latencyMs": { "type": "integer" },
+        "tokensPerSec": { "type": "number" },
+        "moodTag": { "type": "string" },
+        "readStatus": { "type": "string", "enum": ["SENT", "DELIVERED", "READ"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "personaId", "sender", "cipherText", "iv", "encryptionVersion",
+        "modelUsed", "engineUsed", "latencyMs", "tokensPerSec", "moodTag",
+        "readStatus", "createdAt", "updatedAt"
+      ]
+    },
+    "LocalModelConfig": {
+      "title": "LocalModelConfig",
+      "description": "Registered local GGUF model metadata and hardware acceleration parameters.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "fileName": { "type": "string" },
+        "architecture": { "type": "string" },
+        "quantization": { "type": "string" },
+        "parameterSize": { "type": "string" },
+        "contextLength": { "type": "integer" },
+        "fileSizeMb": { "type": "integer" },
+        "endpointUrl": { "type": "string" },
+        "accelerator": { "type": "string", "enum": ["VULKAN_GPU", "NNAPI_NPU", "OPENCL_GPU", "CPU_NEON"] },
+        "gpuLayers": { "type": "integer" },
+        "threads": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "name", "fileName", "architecture", "quantization", "parameterSize",
+        "contextLength", "fileSizeMb", "endpointUrl", "accelerator", "gpuLayers",
+        "threads", "active", "createdAt", "updatedAt"
+      ]
+    },
+    "FeedbackReport": {
+      "title": "FeedbackReport",
+      "description": "User bug report or feature suggestion.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "category": { "type": "string", "enum": ["BUG", "SUGGESTION", "PERFORMANCE", "AI_QUALITY"] },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "appVersion": { "type": "string" },
+        "deviceInfo": { "type": "string" },
+        "status": { "type": "string", "enum": ["SUBMITTED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "category", "title", "description", "appVersion",
+        "deviceInfo", "status", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile and hardware/E2EE defaults scoped to authenticated user."
+    },
+    "/users/{userId}/personas/{personaId}": {
+      "schema": { "$ref": "#/entities/Persona" },
+      "description": "User-defined AI personas with dynamic mood, bond, and memory state."
+    },
+    "/users/{userId}/personas/{personaId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/EncryptedMessage" },
+      "description": "AES-256-GCM encrypted conversation messages for a persona."
+    },
+    "/users/{userId}/models/{modelId}": {
+      "schema": { "$ref": "#/entities/LocalModelConfig" },
+      "description": "Local GGUF model profiles and hardware acceleration settings."
+    },
+    "/users/{userId}/feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/FeedbackReport" },
+      "description": "Bug reports and suggestions submitted by the user."
+    }
+  }
+}

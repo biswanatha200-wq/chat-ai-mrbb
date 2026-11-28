@@ -1,0 +1,6 @@
+{
+  "name": "PersonaChat",
+  "description": "WhatsApp-style encrypted AI persona messenger with local GGUF model switching, dynamic adaptive NPC personalities, JSON chat export, analytics dashboard, and cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

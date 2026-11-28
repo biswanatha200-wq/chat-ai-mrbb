@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">PersonaChat</string>
+    <string name="tab_chats">Chats</string>
+    <string name="tab_models">GGUF Hub</string>
+    <string name="tab_insights">Insights</string>
+    <string name="tab_settings">Settings</string>
+    <string name="search_chats_hint">Search personas, moods, or chats…</string>
+    <string name="e2ee_banner_text">End-to-end encrypted with AES-256-GCM. Keys stay on your device.</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="new_persona_title">Create AI Persona</string>
+    <string name="export_json">Export JSON</string>
+    <string name="feedback_title">Feedback &amp; Bug Reports</string>
+</resources>
